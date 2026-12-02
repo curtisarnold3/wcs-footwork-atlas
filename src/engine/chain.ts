@@ -174,14 +174,50 @@ export function mergeChain(chain: Chain, id = 'chain'): PatternDefinition | null
     rhythmLabel: chain.links.map((l) => l.source.rhythmLabel).join(' | '),
     start: first.start,
     end: last.end,
-    leader: chain.links.flatMap((l) => l.pattern.leader),
-    follower: chain.links.flatMap((l) => l.pattern.follower),
+    leader: stitch(chain, 'leader'),
+    follower: stitch(chain, 'follower'),
     connection: chain.links.flatMap((l) => l.pattern.connection),
     summary: names.join(', then '),
     description: [],
     status: chain.links.some((l) => l.source.status === 'Draft') ? 'Draft' : first.status,
     soloRoles: undefined,
   };
+}
+
+/**
+ * Concatenate one role's events across links. Rigid alignment matches the
+ * leader frame exactly, but the other feet can be a few centimetres off.
+ * For compatible joins the first move of each foot (and the torso) starts from
+ * where it actually is, so nothing teleports; incompatible joins are left as
+ * visible jumps on purpose.
+ */
+function stitch(chain: Chain, role: 'leader' | 'follower'): StepEvent[] {
+  const out: StepEvent[] = [];
+  let cur: DancerState | null = null;
+  for (const l of chain.links) {
+    const evs = role === 'leader' ? l.pattern.leader : l.pattern.follower;
+    const smooth = !!cur && (l.compat?.ok ?? true);
+    const fixed = { L: false, R: false, body: false };
+    for (const e0 of evs) {
+      let e = e0;
+      if (smooth && cur) {
+        const patch: Partial<StepEvent> = {};
+        if (!fixed[e.foot]) {
+          patch.from = cur[e.foot].pos;
+          patch.footAngleFrom = cur[e.foot].angle;
+          fixed[e.foot] = true;
+        }
+        if (!fixed.body) {
+          patch.bodyAngleFrom = cur.body;
+          fixed.body = true;
+        }
+        e = { ...e, ...patch };
+      }
+      out.push(e);
+    }
+    cur = role === 'leader' ? l.pattern.end.leader : l.pattern.end.follower;
+  }
+  return out;
 }
 
 /** Which link is active at a chain beat. */

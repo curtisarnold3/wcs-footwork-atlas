@@ -8,7 +8,7 @@ export function Legend({ compact = false }: { compact?: boolean }) {
     </svg>
   );
   return (
-    <aside className={`legend ${compact ? 'legend-compact' : ''}`} aria-label="Legend">
+    <aside className={`legend ${compact ? "legend-compact" : ""}`} aria-label="Legend" tabIndex={0}>
       <h3 className="kicker">Legend</h3>
       <ul>
         <li>

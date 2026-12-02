@@ -6,3 +6,5 @@ playwright-report
 .DS_Store
 .vercel
 contact-sheets/
+test-results/
+playwright-report/
