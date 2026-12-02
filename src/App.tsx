@@ -106,6 +106,9 @@ export function App() {
             SLOT is a study aid. Footwork follows published sources and one documented convention per pattern; no pattern has been reviewed by a human instructor yet. Learn from a teacher too.
           </p>
           <p className="mono small">Leader = blue · Follower = amber · Seen from directly above</p>
+          <p className="small">
+            Part of <a href="https://www.learnwcs.dance">learnwcs.dance</a> — The Slot, a free path through West Coast Swing.
+          </p>
         </footer>
       )}
     </>
