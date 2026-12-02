@@ -10,6 +10,18 @@
 - **Connection is a summary.** The connection layer shows hand points and a phase label (compression, stretch, …), not forces or the hand's height.
 - Common mistakes are listed only where a source states them, so several patterns have none.
 
+## Full-body layer
+
+- **Not instructor-reviewed.** Body, hand and connection layers are Documented, Representative or Unresolved; no human instructor has checked them.
+- **Seven patterns only.** Starter step, Sugar Push, Left Side Pass, Right Side Pass / Underarm Turn, Sugar Tuck and Basic Whip have body tracks. Other patterns keep footwork views; figure views are off and labelled.
+- **Qualitative heights and angles.** No source gives elbow angles, shoulder rotation or hand heights as numbers. The drawn values are representative.
+- **One body size.** Both roles are drawn at 1.72 m. Height differences between partners (which change hand heights and arm angles) are not modelled.
+- **Free hands** have no WCS source; they are drawn relaxed and low and labelled approximate.
+- **Two-hand, cross-hand holds and hand changes** are supported by the data model but no authored pattern uses them yet.
+- **Connection is qualitative.** Compression and stretch are shown as states, never as forces.
+- **Whip footwork widened.** Some Basic Whip foot positions were moved a few centimetres to stop the drawn bodies overlapping (listed in `full-body-choreography-validation.md`).
+- **Sugar Tuck reach.** During the held turn the joined hands sit at the edge of both dancers' reach (validator warnings, not errors).
+
 ## Technical
 
 - **Builder alignment.** The Builder aligns on the leader's frame. For compatible joins, follower feet can be a few centimetres off and are stitched smoothly. Repeated left side passes drift the follower by about 0.26 m over two passes, because the pass end positions are estimates.

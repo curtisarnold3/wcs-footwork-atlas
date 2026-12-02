@@ -33,6 +33,14 @@ An interactive, overhead footwork atlas for West Coast Swing. You see every coun
   - A count readable from across a room.
   - Spoken transition announcements, screen wake lock, session timer and practice history.
 - **Pattern Builder.** Chains patterns on one continuous beat using a rigid transform. Incompatible transitions are flagged in red, not hidden. Also offers a seeded random compatible sequence and preset combinations.
+- **Beyond the Footprints (full body).** Articulated stick figures for both roles, drawn from the same footwork data on the same clock, for Starter Step, Sugar Push, Left Side Pass, Right Side Pass / Underarm Turn, Sugar Tuck and Basic Whip:
+  - views: footprints, overhead figures, front, side, interactive 3D (presets, orbit, follow modes), combined, hands focus and synchronized split screen;
+  - hand-connection engine (which hands, when, how high; connect / raise / lower / release events) with qualitative compression and stretch;
+  - body-part isolation, follow-the-hand paths, trails and ghosts;
+  - count-by-count body instructions per role, a hand explorer (`/patterns/:id/hands`) and printable full-body contact sheets (`/patterns/:id/body-sheet`);
+  - curriculum modules 01–08 at `/beyond`;
+  - Practice Studio body views with partner display and spoken body cues; Builder chains carry body tracks and flag hand-hold mismatches.
+  Every layer is marked Documented, Representative or Unresolved; none is instructor-reviewed.
 - **Favorites, Reference and About.** Favorites and history, a glossary and quick reference, and the full source list.
 - **Accessibility.**
   - Dark (default), light and high-contrast themes; text size and reduced motion settings.
@@ -79,8 +87,10 @@ node scripts/contact-sheets.mjs            # every pattern → contact-sheets/
 | --- | --- |
 | [docs/architecture.md](docs/architecture.md) | Data model, engine, rendering, timing |
 | [docs/choreography-validation.md](docs/choreography-validation.md) | Per-pattern sources, convention, uncertainties, status |
+| [docs/full-body-choreography-validation.md](docs/full-body-choreography-validation.md) | Full-body layer: per-pattern conventions, keyframes, hand events, uncertainties, checks |
+| [docs/full-body-research-notes.md](docs/full-body-research-notes.md) | Upper-body and connection research with source keys |
 | [docs/research-notes.md](docs/research-notes.md) | Raw research with source keys |
-| [docs/critique-log.md](docs/critique-log.md) | Sugar Push seven-viewpoint critique and the fixes |
+| [docs/critique-log.md](docs/critique-log.md) | Sugar Push seven-viewpoint critiques (footwork, then full body) and the fixes |
 | [docs/testing-report.md](docs/testing-report.md) | What is tested and what is not |
 | [docs/known-limitations.md](docs/known-limitations.md) | Known gaps |
 | [docs/instructor-review-guide.md](docs/instructor-review-guide.md) | How a qualified instructor can review and promote patterns |

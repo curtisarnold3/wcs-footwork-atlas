@@ -39,3 +39,20 @@ When a pattern has been reviewed and corrected, a maintainer should:
 3. Run `npm run validate` and `npm run docs:validation`, then commit.
 
 Never set Instructor-reviewed without a real, qualified human reviewer.
+
+## Full-body layer
+
+The body, hand and connection layer is newer and less settled than the footwork. Every layer is marked **Documented**, **Representative** or **Unresolved**; none is instructor-reviewed.
+
+1. On the pattern page, open **Body & hands, count by count** (`/patterns/<id>#body`). For each count check the shoulders, the hand height and trend, the connection events and the instruction text.
+2. Open the **hand explorer** (`/patterns/<id>/hands`). Step through the connection events. Check when hands rise, lower, connect and release, and how high they are (side view).
+3. Open the **full-body contact sheet** (`/patterns/<id>/body-sheet`), in 3D and in the Side view (`?view=side`).
+4. Check especially:
+   - the counts when hands rise and lower in the underarm turn and sugar tuck;
+   - whether the hand should stay held over the head in the tuck turn;
+   - closed-position contacts and their timing in the whip, and the whip footwork positions that were widened for body clearance (see `full-body-choreography-validation.md`);
+   - shoulder turn relative to the feet;
+   - any wording that suggests pushing or pulling with the arms.
+5. Report issues as for footwork, adding the beat (fractional beats such as 2.5 are fine) and which view you saw it in.
+
+To promote a body layer after review, edit its track in `src/body/tracks/`, update `status`, `convention` and `uncertainties`, and extend `BodyVerification` with an explicit reviewed state only for that track, with the reviewer and date. The unit tests currently reject any instructor claim on purpose.

@@ -10,12 +10,15 @@ import type { Role } from '../engine/types';
 import { endsText, netRotationText, roleName } from '../lib/describe';
 import { usePrefs } from '../lib/prefs';
 import { NotFound } from './NotFound';
+import { bodyTrackFor } from '../body/tracks';
+import { BodyCountTable, BodyStatus, HandTimeline } from '../components/body/BodyBreakdown';
 
 const SECTIONS = [
   ['overview', 'Overview'],
   ['geometry', 'Geometry'],
   ['footwork', 'Footwork'],
   ['counts', 'Counts'],
+  ['body', 'Body & hands'],
   ['connection', 'Connection'],
   ['mistakes', 'Mistakes'],
   ['drills', 'Drills'],
@@ -37,6 +40,7 @@ export function PatternPage() {
     document.getElementById('footwork')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
   }, []);
   if (!pattern) return <NotFound />;
+  const track = bodyTrackFor(pattern.id);
   const fav = favorites.includes(pattern.id);
   const idx = PATTERNS.findIndex((p) => p.id === pattern.id);
   const prevP = PATTERNS[idx - 1];
@@ -137,6 +141,35 @@ export function PatternPage() {
         {tableRoles.map((r) => (
           <CountTable key={r} pattern={pattern} role={r} activeBeat={beat} onSelect={select} />
         ))}
+      </section>
+
+      <section id="body" className="panel">
+        <h2>
+          <span className="kicker">04b</span> Body &amp; hands, count by count
+        </h2>
+        {track ? (
+          <>
+            <p className="muted">Whole-body instructions for each role. Click a count to show that moment in every view above (footprints, figures, 3D, split). Tables follow the role filter.</p>
+            {tableRoles.map((r) => (
+              <BodyCountTable key={r} pattern={pattern} track={track} role={r} activeBeat={beat} onSelect={select} />
+            ))}
+            <h3>Hand connection timeline</h3>
+            <HandTimeline pattern={pattern} track={track} onSelect={select} />
+            <div className="head-actions">
+              <Link className="btn" to={`/patterns/${pattern.id}/hands`}>
+                Hand connection explorer
+              </Link>
+              <Link className="btn ghost" to={`/patterns/${pattern.id}/body-sheet`}>
+                Full-body contact sheet
+              </Link>
+            </div>
+            <BodyStatus pattern={pattern} track={track} />
+          </>
+        ) : (
+          <p className="muted">
+            Full-body choreography has not been authored for this pattern yet. The footwork above is complete; figure views stay switched off rather than show unverified upper-body movement. See the <Link to="/beyond">Beyond the Footprints</Link> lessons for the patterns that have it.
+          </p>
+        )}
       </section>
 
       <section id="connection" className="panel">

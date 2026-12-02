@@ -13,6 +13,11 @@ export interface Prefs {
   volume: number;
   muted: boolean;
   footLabels: boolean;
+  /** Beyond the Footprints: last visualization chosen on pattern pages. */
+  bodyView: string;
+  /** Layer choices for the figure views (merged over view defaults). */
+  bodyOptions: Record<string, unknown>;
+  splitViews: [string, string];
 }
 
 export const DEFAULT_PREFS: Prefs = {
@@ -27,6 +32,9 @@ export const DEFAULT_PREFS: Prefs = {
   volume: 0.6,
   muted: false,
   footLabels: true,
+  bodyView: 'footprints',
+  bodyOptions: {},
+  splitViews: ['footprints', 'front'],
 };
 
 export interface Progress {
@@ -54,7 +62,7 @@ function systemReduced(): boolean {
 }
 
 export function PrefsProvider({ children }: { children: ReactNode }) {
-  const [prefs, setPrefsState] = useState<Prefs>(() => load('prefs', DEFAULT_PREFS));
+  const [prefs, setPrefsState] = useState<Prefs>(() => ({ ...DEFAULT_PREFS, ...load('prefs', DEFAULT_PREFS) }));
   const [favorites, setFavorites] = useState<string[]>(() => load('favorites', [] as string[]));
   const [progress, setProgress] = useState<Progress>(() => load('progress', { practiced: {}, lessons: [] }));
   const [sysReduced, setSysReduced] = useState(systemReduced);

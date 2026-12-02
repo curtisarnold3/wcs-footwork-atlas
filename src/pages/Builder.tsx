@@ -1,5 +1,7 @@
 import { useMemo, useState } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
+import { handCompatible, mergeBodyTracks } from '../body/chain';
+import { bodyTrackFor } from '../body/tracks';
 import { Player } from '../components/player/Player';
 import { byId, CORE, LEVEL3, PATTERNS } from '../data/patterns';
 import { buildChain, mergeChain, randomSequence } from '../engine/chain';
@@ -17,6 +19,11 @@ export const PRESETS: { name: string; ids: string[]; note: string }[] = [
 ];
 
 const POOL = [...CORE, ...LEVEL3].filter((p) => p.start.relation === 'open-facing');
+
+function chainHasTrack(chain: ReturnType<typeof buildChain>, name: string): boolean {
+  const l = chain.links.find((x) => x.source.name === name);
+  return !!l && !!bodyTrackFor(l.source.id);
+}
 
 export function Builder() {
   const [params, setParams] = useSearchParams();
@@ -39,6 +46,9 @@ export function Builder() {
   const seq = useMemo(() => ids.map((id) => byId(id)).filter((p): p is PatternDefinition => !!p), [ids]);
   const chain = useMemo(() => buildChain(seq), [seq]);
   const merged = useMemo(() => mergeChain(chain, 'builder'), [chain]);
+  const mergedTrack = useMemo(() => (merged ? mergeBodyTracks(chain, merged) : null), [chain, merged]);
+  const handJoins = useMemo(() => chain.links.map((l, i) => (i > 0 ? handCompatible(chain.links[i - 1].source, l.source) : null)), [chain]);
+  const missingBody = chain.links.filter((l, i, a) => !mergedTrack && a.findIndex((x) => x.source.id === l.source.id) === i).map((l) => l.source.name);
 
   const move = (i: number, d: number) => {
     const n = [...ids];
@@ -77,6 +87,11 @@ export function Builder() {
                         ⚠ Incompatible transition: {l.compat.problems.join('; ')}
                       </span>
                     )}
+                  </div>
+                )}
+                {handJoins[i] && (handJoins[i]!.problems.length > 0 || handJoins[i]!.notes.length > 0) && (
+                  <div className={`seq-join hand-join ${handJoins[i]!.ok ? 'ok' : 'bad'}`} role={handJoins[i]!.ok ? undefined : 'alert'}>
+                    {handJoins[i]!.ok ? <span>✋ {handJoins[i]!.notes.join('; ')}</span> : <span>✋ Hand configuration doesn’t match: {handJoins[i]!.problems.join('; ')}</span>}
                   </div>
                 )}
                 <div className="seq-item">
@@ -149,11 +164,14 @@ export function Builder() {
       {merged && (
         <section className="page-section" aria-label="Sequence playback">
           <h2>Playback</h2>
-          <Player pattern={merged} id="builder-player" />
+          {!mergedTrack && missingBody.length > 0 && (
+            <p className="muted small">Figure views are off for this sequence: full-body choreography isn’t authored yet for some patterns in it ({missingBody.filter((n) => !chainHasTrack(chain, n)).join(', ')}).</p>
+          )}
+          <Player pattern={merged} id="builder-player" bodyTrack={mergedTrack} />
         </section>
       )}
       <p className="muted small">
-        Compatibility checks free feet, partner relation and spacing only. They do not prove a transition is how an instructor would lead it.
+        Compatibility checks free feet, partner relation, spacing and (where full-body choreography exists) which hands are joined. They do not prove a transition is how an instructor would lead it.
       </p>
     </section>
   );

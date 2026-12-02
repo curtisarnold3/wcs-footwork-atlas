@@ -27,6 +27,20 @@ export const SOURCES = {
   UCWDC: { id: 'UCWDC', title: 'UCWDC West Coast Swing Newcomer IV–II syllabus', url: 'https://www.ucwdc.org/wp-content/uploads/2023/01/UCWDC-West-Coast-IV_III_II_Final.pdf', note: 'Names and counts only.' },
   LURK_SP: { id: 'LURK-SP', title: 'lurklurk.org — Sugar push (Lindy-oriented; outlier)', url: 'https://lurklurk.org/lindyhop/m_sugar_push.html' },
   LURK_W: { id: 'LURK-W', title: 'lurklurk.org — Whip (Lindy-oriented; outlier)', url: 'https://lurklurk.org/lindyhop/m_whip.html' },
+  // Full-body / connection sources (Beyond the Footprints). See docs/full-body-research-notes.md.
+  WCSO_CONN: { id: 'WCSO-CONN', title: 'West Coast Swing Online — Improve my connection (telephone-wire arms, stretch)', url: 'https://www.westcoastswingonline.com/improve-my-connection-in-west-coast-swing/' },
+  WCSO_COMP: { id: 'WCSO-COMP', title: 'West Coast Swing Online — Staying into compression (sugar push frame)', url: 'https://www.westcoastswingonline.com/connection-staying-into-compression/' },
+  WCSO_CLOSED: { id: 'WCSO-CLOSED', title: 'West Coast Swing Online — Dancing in closed position', url: 'https://www.westcoastswingonline.com/dancing-in-closed-position/' },
+  WCSO_CONST: { id: 'WCSO-CONST', title: 'West Coast Swing Online — Constant connection', url: 'https://www.westcoastswingonline.com/constant-connection/' },
+  WCSO_WHIP2: { id: 'WCSO-WHIP2', title: 'West Coast Swing Online — West Coast Swing Whip', url: 'https://www.westcoastswingonline.com/west-coast-swing-whip/' },
+  TULSA: { id: 'TULSA', title: 'Tulsa Swing Dance Club — Student cheat sheet (grip, waist-height drill, anchor stretch)', url: 'https://tulsaswingdanceclub.net/student_cheat_sheet.html' },
+  WW_START: { id: 'WW-START', title: 'Westie Wiki — Starter Step (closed starter, release on the second triple)', url: 'https://westie.wiki/moves/starter-step' },
+  RDN_LF: { id: 'RDN-LF', title: 'rounddancing.net — Lead and follow in West Coast Swing (low hands, forearm frame)', url: 'https://rounddancing.net/dance/articles/leadfollowwcs.html' },
+  RDN_EUM: { id: 'RDN-EUM', title: 'rounddancing.net — Guest article: West Coast Swing', url: 'https://rounddancing.net/dance/articles/guest/eum/westcoastswing.html' },
+  DFFM: { id: 'DFFM', title: 'Dance Flow Fort Myers — West Coast Swing pass (soft elbows, no hand-driven turns)', url: 'https://danceflowfortmyers.com/west-coast-swing-pass/' },
+  MANNY: { id: 'MANNY', title: 'Dance Manny — West Coast Swing break down', url: 'https://www.dancemanny.com/west-coast-swing-break-down.html' },
+  KW_13: { id: 'KW-13', title: 'Kaye West — Lesson 13, Triple Swing (East Coast; non-WCS comparison)', url: 'https://home.csulb.edu/~kwest/wido/lessons/learn-13.pdf', note: 'Not WCS; cited only where it matches WCS sources.' },
+  KW_14: { id: 'KW-14', title: 'Kaye West — Underarm turns in swing rhythms (East Coast; non-WCS comparison)', url: 'https://home.csulb.edu/~kwest/wido/lessons/learn-14.pdf', note: 'Not WCS; source for the over-the-head hand path.' },
 } satisfies Record<string, Source>;
 
 export type SourceKey = keyof typeof SOURCES;

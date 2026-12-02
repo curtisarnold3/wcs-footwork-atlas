@@ -1,7 +1,7 @@
 import AxeBuilder from '@axe-core/playwright';
 import { expect, test } from '@playwright/test';
 
-const PAGES = ['/', '/learn', '/learn/weight-transfer', '/patterns', '/patterns/sugar-push', '/patterns/basic-whip', '/patterns/lsp-inside-turn', '/practice', '/builder', '/favorites', '/reference', '/about', '/patterns/sugar-push/print'];
+const PAGES = ['/', '/learn', '/learn/weight-transfer', '/patterns', '/patterns/sugar-push', '/patterns/basic-whip', '/patterns/lsp-inside-turn', '/practice', '/builder', '/favorites', '/reference', '/about', '/patterns/sugar-push/print', '/beyond', '/beyond/turn-preparation', '/patterns/underarm-turn/hands', '/patterns/basic-whip/body-sheet'];
 
 for (const path of PAGES) {
   test(`${path} renders without errors or horizontal overflow`, async ({ page }) => {
@@ -18,7 +18,7 @@ for (const path of PAGES) {
 
 test('accessibility: no serious axe violations on key pages', async ({ page }, info) => {
   test.skip(info.project.name !== 'desktop', 'run once');
-  for (const path of ['/', '/patterns/sugar-push', '/practice', '/builder', '/learn/the-slot']) {
+  for (const path of ['/', '/patterns/sugar-push', '/practice', '/builder', '/learn/the-slot', '/beyond/understanding-connection', '/patterns/sugar-tuck/hands']) {
     await page.goto(path);
     await page.waitForTimeout(300);
     const r = await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa']).analyze();
@@ -108,4 +108,68 @@ test('settings: light theme and high contrast apply', async ({ page }) => {
   await expect(page.locator('html')).toHaveAttribute('data-theme', 'light');
   await page.getByRole('dialog', { name: 'Display settings' }).getByLabel(/high contrast/i).check();
   await expect(page.locator('html')).toHaveAttribute('data-contrast', 'high');
+});
+
+// ---------------------------------------------------------------- full body
+
+test('body views: switching view keeps the count and draws figures', async ({ page }) => {
+  await page.goto('/patterns/sugar-push');
+  await page.locator('#footwork').scrollIntoViewIfNeeded();
+  await page.locator('.count-strip .chip').nth(3).click();
+  const hud = page.locator('.count-hud');
+  await expect(hud).toContainText('3');
+  for (const v of ['overhead', 'front', 'side', '3d', 'hands']) {
+    await page.locator(`.view-bar [data-view="${v}"]`).click();
+    await expect(page.locator('.figure-svg').first()).toBeVisible();
+    await expect(hud).toContainText('3');
+    await expect(page.locator('.bf-conn.is-on').first()).toBeAttached();
+  }
+  await page.locator('.view-bar [data-view="footprints"]').click();
+  await expect(hud).toContainText('3');
+});
+
+test('body views: split screen panes share one clock', async ({ page }) => {
+  await page.goto('/patterns/underarm-turn');
+  await page.locator('#footwork').scrollIntoViewIfNeeded();
+  await page.locator('.view-bar [data-view="split"]').click();
+  await expect(page.locator('.split-pane')).toHaveCount(2);
+  await page.getByLabel('Split view pane 1').selectOption('3d');
+  await page.getByLabel('Split view pane 2').selectOption('side');
+  await page.locator('.count-strip .chip').nth(2).click();
+  await expect(page.locator('.split-pane .figure-svg')).toHaveCount(2);
+  const labels = await page.locator('.split-pane .figure-stage').evaluateAll((els) => els.map((e) => e.getAttribute('aria-label') ?? e.querySelector('svg')?.getAttribute('aria-label') ?? ''));
+  expect(labels.length).toBe(2);
+});
+
+test('body views: patterns without a track keep footprints and say so', async ({ page }) => {
+  await page.goto('/patterns/lsp-inside-turn');
+  await page.locator('#footwork').scrollIntoViewIfNeeded();
+  await expect(page.locator('.view-bar [data-view="3d"]')).toBeDisabled();
+  await expect(page.locator('.body-incomplete')).toBeVisible();
+});
+
+test('hand explorer: event buttons seek every view', async ({ page }) => {
+  await page.goto('/patterns/underarm-turn/hands');
+  await expect(page.locator('h1')).toContainText('hand connection explorer');
+  await page.locator('.hand-timeline .count-btn').last().click();
+  await expect(page.locator('.hand-side-stage .figure-svg')).toBeVisible();
+  await page.getByRole('button', { name: 'Follower right' }).click();
+  await expect(page.getByRole('button', { name: 'Follower right' })).toHaveAttribute('aria-pressed', 'true');
+});
+
+test('body contact sheet: a panel per count plus key moments, switchable view', async ({ page }) => {
+  test.setTimeout(60_000);
+  await page.goto('/patterns/basic-whip/body-sheet');
+  await expect(page.locator('.body-cell').first()).toBeVisible();
+  const n = await page.locator('.body-cell').count();
+  expect(n).toBeGreaterThan(10);
+  await page.getByRole('button', { name: 'Side' }).click();
+  await expect(page).toHaveURL(/view=side/);
+  await expect(page.locator('.body-cell')).toHaveCount(n);
+});
+
+test('builder: chained sequence keeps figure views', async ({ page }) => {
+  await page.goto('/builder?seq=sugar-push,basic-whip,sugar-push');
+  await page.locator('.view-bar [data-view="overhead"]').click();
+  await expect(page.locator('.figure-svg').first()).toBeVisible();
 });
