@@ -4,8 +4,15 @@ import { SPEEDS, MIN_BPM, MAX_BPM } from '../../engine/transport';
 import type { PatternDefinition, Role, StepEvent } from '../../engine/types';
 import { ORIENTATION_LABEL, type Orientation } from '../../engine/view';
 import { usePrefs } from '../../lib/prefs';
-import { DEFAULT_FLOOR, Floor, type FloorOptions, type RoleMode, type VizMode } from '../floor/Floor';
+import { DEFAULT_FLOOR, type FloorOptions, type RoleMode, type VizMode } from '../floor/Floor';
 import { Legend } from './Legend';
+import { BodyLegend } from '../body/BodyLegend';
+import { BodyLayersMenu, isViewChoice, StageArea, ViewBar, type ViewChoice } from '../body/BodyViews';
+import type { PartnerDisplay } from '../body/FigureStage';
+import { bodyTrackFor } from '../../body/tracks';
+import { cueAt, describeHands } from '../../body/derive';
+import { bodyAt } from '../../body/solve';
+import type { BodyTrack } from '../../body/types';
 import { useTransport } from './useTransport';
 
 interface Props {
@@ -16,6 +23,12 @@ interface Props {
   onBeat?: (beat: number) => void;
   onRoleMode?: (m: RoleMode) => void;
   id?: string;
+  /** Full-body track override (Builder chains). `null` = none; undefined = look up by pattern id. */
+  bodyTrack?: BodyTrack | null;
+  /** Start in this visualization instead of the saved preference. */
+  initialView?: ViewChoice;
+  /** Practice: how the role you are not practising is drawn. */
+  partnerDisplay?: PartnerDisplay;
 }
 
 const MODES: { id: VizMode; label: string; hint: string }[] = [
@@ -49,8 +62,17 @@ export function describeStep(e: StepEvent | undefined, role: Role): string {
   return `${role === 'leader' ? 'Leader' : 'Follower'} ${e.count}: ${e.instruction}.`;
 }
 
-export function Player({ pattern, initial, seekRequest, onBeat, onRoleMode, id }: Props) {
+export function Player({ pattern, initial, seekRequest, onBeat, onRoleMode, id, bodyTrack, initialView, partnerDisplay }: Props) {
   const { prefs, setPrefs, reducedMotion } = usePrefs();
+  const track = bodyTrack === null ? undefined : (bodyTrack ?? bodyTrackFor(pattern.id));
+  const [localView, setLocalView] = useState<ViewChoice | null>(initialView ?? null);
+  const savedView: ViewChoice = isViewChoice(prefs.bodyView) ? prefs.bodyView : 'footprints';
+  const wantView = localView ?? savedView;
+  const view: ViewChoice = track ? wantView : 'footprints';
+  const setView = (v: ViewChoice) => {
+    setLocalView(v);
+    setPrefs({ bodyView: v });
+  };
   const [opt, setOpt] = useState<FloorOptions>(() => ({
     ...DEFAULT_FLOOR,
     footLabels: prefs.footLabels,
@@ -180,6 +202,12 @@ export function Player({ pattern, initial, seekRequest, onBeat, onRoleMode, id }
         case '0':
           fit();
           break;
+        case 'v': {
+          if (!track) break;
+          const order: ViewChoice[] = ['footprints', 'overhead', 'front', 'side', '3d', 'combined', 'hands', 'split'];
+          setView(order[(order.indexOf(view) + 1) % order.length]);
+          break;
+        }
       }
     };
     el.addEventListener('keydown', onKey);
@@ -214,10 +242,13 @@ export function Player({ pattern, initial, seekRequest, onBeat, onRoleMode, id }
   const nextStop = stops[(stopIdx + 1) % stops.length];
   const visibleRoles: Role[] = (pattern.soloRoles ?? ['leader', 'follower']).filter((r) => opt.roleMode === 'combined' || opt.roleMode === r);
   const poses = visibleRoles.map((r) => poseAt(pattern, r, beat));
-  const liveText = visibleRoles.map((r, i) => describeStep(beat === 0 ? undefined : (eventAtBeat(pattern, r, cur.beat) ?? poses[i].lastEvent), r)).join(' ');
+  const liveText =
+    visibleRoles.map((r, i) => describeStep(beat === 0 ? undefined : (eventAtBeat(pattern, r, cur.beat) ?? poses[i].lastEvent), r)).join(' ') +
+    (track && view !== 'footprints' ? ' ' + describeHands(bodyAt(pattern, track, beat)) : '');
 
   return (
-    <section ref={rootRef} className={`player ${fullscreen ? 'is-fullscreen' : ''}`} aria-label={`${pattern.name} interactive footwork`} id={id}>
+    <section ref={rootRef} className={`player ${fullscreen ? 'is-fullscreen' : ''}`} aria-label={`${pattern.name} interactive footwork`} id={id} data-view={view}>
+      <ViewBar view={view} onView={setView} hasTrack={!!track} patternName={pattern.name} />
       <div className="player-toolbar" role="toolbar" aria-label="View options">
         <div className="seg" role="radiogroup" aria-label="Role">
           {ROLE_MODES.filter((r) => !pattern.soloRoles || r.id === 'combined' || pattern.soloRoles.includes(r.id as Role)).map((r) => (
@@ -267,6 +298,7 @@ export function Player({ pattern, initial, seekRequest, onBeat, onRoleMode, id }
             </label>
           </div>
         </details>
+        {view !== 'footprints' && <BodyLayersMenu view={view} />}
         <div className="zoom" role="group" aria-label="Zoom">
           <button className="icon-btn" onClick={() => setZoom((z) => Math.max(0.5, z / 1.2))} aria-label="Zoom out">
             −
@@ -284,9 +316,10 @@ export function Player({ pattern, initial, seekRequest, onBeat, onRoleMode, id }
       </div>
 
       <div className="player-stage">
-        <div className="stage-floor">
-          <Floor pattern={pattern} beat={beat} options={opt} zoom={zoom} pan={pan} onViewChange={(z, p) => (setZoom(z), setPan(p))} />
-          <MiniLegend />
+        <div className={`stage-floor ${view === 'split' ? 'has-split' : ''}`}>
+          <StageArea pattern={pattern} track={track} beat={beat} floorOptions={opt} zoom={zoom} pan={pan} onViewChange={(z, p) => (setZoom(z), setPan(p))} orientation={opt.orientation} view={view} partnerDisplay={partnerDisplay}>
+            {view === 'footprints' && <MiniLegend />}
+          </StageArea>
           <div className="count-hud" aria-hidden>
             <div className={`count-now ${t.state.countIn === 0 && cur.label === 'Start' ? 'is-word' : ''}`}>{t.state.countIn > 0 ? 9 - t.state.countIn : cur.label}</div>
             <div className="count-next">
@@ -294,7 +327,7 @@ export function Player({ pattern, initial, seekRequest, onBeat, onRoleMode, id }
             </div>
           </div>
         </div>
-        <Legend compact={fullscreen} />
+        {view === 'footprints' ? <Legend compact={fullscreen} /> : <BodyLegend compact={fullscreen} />}
       </div>
 
       <p className="sr-only" aria-live="polite">
@@ -308,6 +341,10 @@ export function Player({ pattern, initial, seekRequest, onBeat, onRoleMode, id }
               <span className={`role-dot role-${r}`} aria-hidden />
               {describeStep(e, r)}
               {e?.cue ? <em className="cue"> · {e.cue}</em> : null}
+              {track && view !== 'footprints' && (() => {
+                const c = cueAt(track, r, beat);
+                return c ? <span className="body-cue">Body &amp; hands: {c.essential}</span> : null;
+              })()}
             </p>
           );
         })}

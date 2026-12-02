@@ -4,11 +4,11 @@ import { src } from '../sources';
 
 export const whipLeader = [
   { count: '1', beat: 1, foot: 'L' as const, to: v(-0.78, 0.08), dir: 'back' as const, place: 'small step back', say: 'Left foot steps back', cue: 'Draw the follower in' },
-  { count: '2', beat: 2, foot: 'R' as const, to: v(-0.47, 0.13), body: -45, rot: 'cw' as const, dir: 'cross' as const, place: 'crosses in front toward the follower’s right side', say: 'Right foot crosses in front toward the follower’s right side, starting to turn right (CW)', cue: 'Right hand to the follower’s back' },
-  { count: '3', beat: 3, foot: 'L' as const, to: v(-0.3, 0.2), body: -90, rot: 'cw' as const, dir: 'side-left' as const, place: 'side, swivelling', say: 'Left foot steps to the side, swivelling a quarter turn right', cue: 'Closed or near-closed position' },
-  { count: '&', beat: 3.5, foot: 'R' as const, to: v(-0.3, 0.08), body: -150, rot: 'cw' as const, dir: 'in-place' as const, place: 'recovers under the body', say: 'Right foot recovers, turning further right' },
-  { count: '4', beat: 4, foot: 'L' as const, to: v(-0.42, -0.06), body: -180, rot: 'cw' as const, dir: 'forward' as const, place: 'forward, closed position', say: 'Left foot steps forward; you have turned half way and face your original end', cue: 'Don’t rush 4' },
-  { count: '5', beat: 5, foot: 'R' as const, to: v(-0.5, 0.1), body: -250, rot: 'cw' as const, dir: 'cross' as const, place: 'crosses behind the left', say: 'Right foot crosses behind the left, continuing to turn right', cue: 'Redirect the follower down the slot' },
+  { count: '2', beat: 2, foot: 'R' as const, to: v(-0.45, 0.25), body: -45, rot: 'cw' as const, dir: 'cross' as const, place: 'crosses in front toward the follower’s right side', say: 'Right foot crosses in front toward the follower’s right side, starting to turn right (CW)', cue: 'Right hand to the follower’s back' },
+  { count: '3', beat: 3, foot: 'L' as const, to: v(-0.27, 0.36), body: -90, rot: 'cw' as const, dir: 'side-left' as const, place: 'side, swivelling', say: 'Left foot steps to the side, swivelling a quarter turn right', cue: 'Closed or near-closed position' },
+  { count: '&', beat: 3.5, foot: 'R' as const, to: v(-0.26, 0.24), body: -150, rot: 'cw' as const, dir: 'in-place' as const, place: 'recovers under the body', say: 'Right foot recovers, turning further right' },
+  { count: '4', beat: 4, foot: 'L' as const, to: v(-0.32, 0.1), body: -180, rot: 'cw' as const, dir: 'forward' as const, place: 'forward, closed position', say: 'Left foot steps forward; you have turned half way and face your original end', cue: 'Don’t rush 4' },
+  { count: '5', beat: 5, foot: 'R' as const, to: v(-0.44, 0.24), body: -250, rot: 'cw' as const, dir: 'cross' as const, place: 'crosses behind the left', say: 'Right foot crosses behind the left, continuing to turn right', cue: 'Redirect the follower down the slot' },
   { count: '6', beat: 6, foot: 'L' as const, to: v(-0.55, 0.06), body: -360, rot: 'cw' as const, dir: 'forward' as const, place: 'forward, back onto the slot', say: 'Left foot steps forward onto the slot; one full turn complete, facing the follower', cue: 'Post' },
   ...leaderAnchor(7, 7.5, 8, ['7', '&', '8']),
 ];
@@ -80,11 +80,11 @@ export const basicWhip = definePattern(
   [
     { count: '1', beat: 1, foot: 'R', to: v(0.2, 0.06), dir: 'forward', place: 'walk forward on the slot', say: 'Walk forward on the right foot' },
     { count: '2', beat: 2, foot: 'L', to: v(-0.22, 0.08), body: 0, rot: 'cw', dir: 'turning', place: 'forward, turning', say: 'Walk forward on the left, turning half way right (CW)' },
-    { count: '3', beat: 3, foot: 'R', to: v(-0.72, 0.03), dir: 'back', place: 'back', say: 'Right foot steps back' },
-    { count: '&', beat: 3.5, foot: 'L', to: v(-0.74, 0.2), dir: 'in-place', place: 'closes beside the right', say: 'Left foot closes beside the right' },
-    { count: '4', beat: 4, foot: 'R', to: v(-0.58, 0.04), dir: 'forward', place: 'forward toward the leader', say: 'Right foot steps forward toward the leader (8-count rule)', cue: 'Don’t rush 4' },
+    { count: '3', beat: 3, foot: 'R', to: v(-0.72, -0.03), dir: 'back', place: 'back', say: 'Right foot steps back' },
+    { count: '&', beat: 3.5, foot: 'L', to: v(-0.74, 0.14), dir: 'in-place', place: 'closes beside the right', say: 'Left foot closes beside the right' },
+    { count: '4', beat: 4, foot: 'R', to: v(-0.58, 0.0), dir: 'forward', place: 'forward toward the leader', say: 'Right foot steps forward toward the leader (8-count rule)', cue: 'Don’t rush 4' },
     { count: 'swivel', beat: 4.6, foot: 'R', action: 'pivot', body: -180, rot: 'cw', dir: 'turning', place: 'on the ball of the right foot', say: 'Sharp half-turn swivel to the right on the right foot', cue: 'Redirected down the slot' },
-    { count: '5', beat: 5, foot: 'L', to: v(0.05, -0.07), dir: 'back', place: 'back down the slot', say: 'Step back on the left foot, travelling back down the slot' },
+    { count: '5', beat: 5, foot: 'L', to: v(0.05, -0.12), dir: 'back', place: 'back down the slot', say: 'Step back on the left foot, travelling back down the slot' },
     { count: '6', beat: 6, foot: 'R', to: v(0.48, 0.06), dir: 'back', place: 'back toward your end', say: 'Right foot steps back toward your end' },
     ...followerAnchor(7, 7.5, 8, ['7', '&', '8']),
   ],

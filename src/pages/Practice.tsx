@@ -1,6 +1,9 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
 import { DEFAULT_FLOOR, Floor, type FloorOptions, type RoleMode } from '../components/floor/Floor';
+import { cueAt } from '../body/derive';
+import { bodyTrackFor } from '../body/tracks';
+import { DEFAULT_BODY, FigureStage, viewDefaults, type FigureView, type PartnerDisplay } from '../components/body/FigureStage';
 import { useTransport } from '../components/player/useTransport';
 import { byId, PATTERNS } from '../data/patterns';
 import { buildChain, linkAt, transformPattern } from '../engine/chain';
@@ -20,7 +23,29 @@ interface PracticeSettings {
   announce: boolean;
   repeat: boolean;
   wakeLock: boolean;
+  /** Full-body practice: which view the studio shows (footprints = the original floor). */
+  bodyView?: 'footprints' | FigureView;
+  /** How the role you are not practising is drawn in figure views. */
+  partner?: PartnerDisplay;
+  /** Speak the short body/hand cue on each count that has one. */
+  bodyCues?: boolean;
 }
+
+const BODY_VIEWS: { id: 'footprints' | FigureView; label: string }[] = [
+  { id: 'footprints', label: 'Footprints only' },
+  { id: 'overhead', label: 'Overhead figures' },
+  { id: '3d', label: '3D figures' },
+  { id: 'front', label: 'Front' },
+  { id: 'side', label: 'Side' },
+  { id: 'hands', label: 'Hands focus' },
+];
+
+const PARTNER_LABEL: Record<PartnerDisplay, string> = {
+  full: 'Full figure',
+  ghost: 'Faded ghost',
+  hands: 'Hand targets only',
+  hidden: 'Hidden',
+};
 
 const DEFAULTS: PracticeSettings = {
   playlist: ['sugar-push'],
@@ -32,6 +57,9 @@ const DEFAULTS: PracticeSettings = {
   announce: true,
   repeat: false,
   wakeLock: true,
+  bodyView: 'footprints',
+  partner: 'full',
+  bodyCues: false,
 };
 
 type WakeLockSentinelLike = { release: () => Promise<void> };
@@ -45,7 +73,7 @@ export function Practice() {
   const [params] = useSearchParams();
   const { prefs, setPrefs, logPractice } = usePrefs();
   const [cfg, setCfg] = useState<PracticeSettings>(() => {
-    const saved = load<PracticeSettings>('practice', DEFAULTS);
+    const saved = { ...DEFAULTS, ...load<PracticeSettings>('practice', DEFAULTS) };
     const p = params.get('p');
     return p && byId(p) ? { ...saved, playlist: [p] } : saved;
   });
@@ -129,6 +157,22 @@ export function Practice() {
 
   const stops = lp ? stopsOf(lp) : [];
   const si = lp ? stopIndexAt(lp, localBeat) : 0;
+  const track = link ? bodyTrackFor(link.source.id) : undefined;
+  const bodyView = cfg.bodyView ?? 'footprints';
+  const showFigures = bodyView !== 'footprints' && !!track;
+  const cueRole = cfg.roleMode === 'follower' ? 'follower' : 'leader';
+  const stopBeat = stops[si]?.beat ?? -1;
+  const bodyCue = track ? cueAt(track, cueRole, stopBeat) : undefined;
+  // Spoken body cues: once per stop that starts a new cue.
+  const spokenAt = useRef('');
+  useEffect(() => {
+    if (!cfg.bodyCues || !t.state.playing || t.state.countIn > 0 || !bodyCue?.say) return;
+    if (Math.abs(bodyCue.beat - stopBeat) > 1e-6) return;
+    const key = `${li}:${si}`;
+    if (spokenAt.current === key) return;
+    spokenAt.current = key;
+    t.announce(bodyCue.say);
+  }, [cfg.bodyCues, t, bodyCue, stopBeat, li, si]);
   const countLabel = t.state.countIn > 0 ? String(9 - t.state.countIn) : (stops[si]?.label ?? '');
   const repInBlock = (li % cfg.reps) + 1;
   const nextLink = chain.links[li + 1];
@@ -266,6 +310,30 @@ export function Practice() {
               <option value="full">Full (arrows, connection)</option>
             </select>
           </label>
+          <label className="field">
+            <span>Body view</span>
+            <select className="select" value={bodyView} onChange={(e) => set('bodyView', e.target.value as 'footprints' | FigureView)}>
+              {BODY_VIEWS.map((v) => (
+                <option key={v.id} value={v.id}>
+                  {v.label}
+                </option>
+              ))}
+            </select>
+          </label>
+          {bodyView !== 'footprints' && (
+            <label className="field">
+              <span>Your partner</span>
+              <select className="select" value={cfg.partner ?? 'full'} onChange={(e) => set('partner', e.target.value as PartnerDisplay)} disabled={cfg.roleMode === 'combined'}>
+                {(Object.keys(PARTNER_LABEL) as PartnerDisplay[]).map((k) => (
+                  <option key={k} value={k}>
+                    {PARTNER_LABEL[k]}
+                  </option>
+                ))}
+              </select>
+            </label>
+          )}
+          {bodyView !== 'footprints' && cfg.roleMode === 'combined' && <p className="muted small">Pick Leader or Follower to change how your partner is drawn.</p>}
+          {bodyView !== 'footprints' && link && !track && <p className="warn small">Full-body choreography isn’t authored for {link.source.name} yet; showing footprints for it.</p>}
         </fieldset>
         <fieldset>
           <legend>Sound &amp; device</legend>
@@ -277,6 +345,9 @@ export function Practice() {
           </label>
           <label className="check">
             <input type="checkbox" checked={cfg.announce} onChange={(e) => set('announce', e.target.checked)} /> Announce transitions
+          </label>
+          <label className="check">
+            <input type="checkbox" checked={!!cfg.bodyCues} onChange={(e) => set('bodyCues', e.target.checked)} /> Speak body &amp; hand cues
           </label>
           <label className="check">
             <input type="checkbox" checked={cfg.repeat} onChange={(e) => set('repeat', e.target.checked)} /> Repeat session
@@ -301,7 +372,21 @@ export function Practice() {
           </div>
         </div>
         <div className="studio-stage">
-          {lp && <Floor pattern={lp} beat={localBeat} options={floorOpt} label={`${link?.source.name}, count ${countLabel}`} />}
+          {lp && showFigures && track ? (
+            <FigureStage
+              pattern={lp}
+              track={track}
+              beat={localBeat}
+              view={bodyView as FigureView}
+              options={{ ...DEFAULT_BODY, ...viewDefaults(bodyView as FigureView), ...(cfg.detail === 'simple' ? { handLabels: false, rotation: false, travel: false, partnerState: false } : {}) }}
+              orientation={cfg.orientation}
+              roleMode={cfg.roleMode}
+              partnerDisplay={cfg.partner}
+              label={`${link?.source.name}, count ${countLabel}, full-body view`}
+            />
+          ) : (
+            lp && <Floor pattern={lp} beat={localBeat} options={floorOpt} label={`${link?.source.name}, count ${countLabel}`} />
+          )}
           <div className={`studio-count ${t.state.countIn > 0 ? 'is-countin' : ''} ${countLabel === 'Start' ? 'is-word' : ''}`} aria-live="off">
             {countLabel === 'Start' ? 'Ready' : countLabel}
           </div>
@@ -309,6 +394,11 @@ export function Practice() {
         <p className="studio-next" aria-live="polite">
           {nextLink && nextLink.source.id !== link?.source.id ? `Next: ${nextLink.source.name}` : nextLink ? '' : cfg.repeat ? 'Then from the top' : 'Last one'}
         </p>
+        {showFigures && bodyCue && (
+          <p className="studio-cue studio-body-cue small">
+            <b>Body &amp; hands:</b> {bodyCue.essential}
+          </p>
+        )}
         <p className="studio-cue small">
           {cfg.roleMode !== 'follower' && leaderEv && (
             <span className="t-leader">

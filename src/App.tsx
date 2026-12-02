@@ -11,6 +11,10 @@ const Learn = lazy(() => import('./pages/Learn').then((m) => ({ default: m.Learn
 const LessonPage = lazy(() => import('./pages/LessonPage').then((m) => ({ default: m.LessonPage })));
 const PrintPage = lazy(() => import('./pages/PrintPage').then((m) => ({ default: m.PrintPage })));
 const ContactSheet = lazy(() => import('./pages/ContactSheet').then((m) => ({ default: m.ContactSheet })));
+const BodyContactSheet = lazy(() => import('./pages/BodyContactSheet').then((m) => ({ default: m.BodyContactSheet })));
+const HandExplorer = lazy(() => import('./pages/HandExplorer').then((m) => ({ default: m.HandExplorer })));
+const BeyondIndex = lazy(() => import('./pages/Beyond').then((m) => ({ default: m.BeyondIndex })));
+const BeyondModulePage = lazy(() => import('./pages/Beyond').then((m) => ({ default: m.BeyondModulePage })));
 const Practice = lazy(() => import('./pages/Practice').then((m) => ({ default: m.Practice })));
 const Builder = lazy(() => import('./pages/Builder').then((m) => ({ default: m.Builder })));
 const Favorites = lazy(() => import('./pages/Favorites').then((m) => ({ default: m.Favorites })));
@@ -20,6 +24,7 @@ const About = lazy(() => import('./pages/About').then((m) => ({ default: m.About
 const NAV = [
   ['/learn', 'Learn'],
   ['/patterns', 'Patterns'],
+  ['/beyond', 'Beyond'],
   ['/practice', 'Practice'],
   ['/builder', 'Builder'],
   ['/favorites', 'Favorites'],
@@ -31,7 +36,7 @@ export function App() {
   const loc = useLocation();
   const [menuOpen, setMenuOpen] = useState(false);
   const [settingsOpen, setSettingsOpen] = useState(false);
-  const bare = loc.pathname.endsWith('/print') || loc.pathname.endsWith('/contact');
+  const bare = loc.pathname.endsWith('/print') || loc.pathname.endsWith('/contact') || loc.pathname.endsWith('/body-sheet');
 
   useEffect(() => {
     setMenuOpen(false);
@@ -82,6 +87,10 @@ export function App() {
             <Route path="/patterns/:id" element={<PatternPage />} />
             <Route path="/patterns/:id/print" element={<PrintPage />} />
             <Route path="/patterns/:id/contact" element={<ContactSheet />} />
+            <Route path="/patterns/:id/body-sheet" element={<BodyContactSheet />} />
+            <Route path="/patterns/:id/hands" element={<HandExplorer />} />
+            <Route path="/beyond" element={<BeyondIndex />} />
+            <Route path="/beyond/:slug" element={<BeyondModulePage />} />
             <Route path="/practice" element={<Practice />} />
             <Route path="/builder" element={<Builder />} />
             <Route path="/favorites" element={<Favorites />} />

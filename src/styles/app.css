@@ -2192,3 +2192,447 @@ details.menu summary::after {
     height: min(70vh, 560px);
   }
 }
+
+/* ===================================================================== */
+/* Beyond the Footprints — articulated figures                           */
+/* ===================================================================== */
+:root {
+  --conn: #2dd4bf;
+  --conn-ink: #042f2a;
+}
+[data-theme='light'] {
+  --conn: #0f8f7f;
+}
+.figure-stage {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  min-height: 220px;
+  background: var(--floor);
+}
+.figure-svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+  user-select: none;
+  cursor: grab;
+}
+.figure-svg:active {
+  cursor: grabbing;
+}
+.bf-leader {
+  --c: var(--leader);
+  --c-dark: color-mix(in srgb, var(--leader) 58%, #000);
+}
+.bf-follower {
+  --c: var(--follower);
+  --c-dark: color-mix(in srgb, var(--follower) 58%, #000);
+}
+[data-theme='light'] .bf-leader {
+  --c-dark: color-mix(in srgb, var(--leader) 55%, #000);
+}
+.bf-seg {
+  stroke: var(--c);
+  stroke-linecap: round;
+  fill: none;
+}
+/* Anatomical LEFT limbs are drawn darker: left/right stays readable without colour */
+.bf-seg.side-L {
+  stroke: var(--c-dark);
+}
+.bf-joint {
+  fill: var(--bg);
+  stroke: var(--c);
+  stroke-width: 0.6;
+}
+.bf-joint.side-L {
+  stroke: var(--c-dark);
+}
+.bf-head circle {
+  fill: color-mix(in srgb, var(--c) 18%, var(--bg));
+  fill-opacity: 0.55;
+  stroke: var(--c);
+}
+.bf-nose {
+  stroke: var(--c);
+  stroke-linecap: round;
+}
+.bf-hand {
+  fill: var(--c);
+  stroke: var(--bg);
+  stroke-width: 0.6;
+}
+.bf-hand.side-L {
+  fill: var(--c-dark);
+  stroke: var(--c);
+}
+.bf-hand-label {
+  fill: var(--text);
+  font-family: 'JetBrains Mono Variable', ui-monospace, monospace;
+  font-weight: 700;
+  paint-order: stroke;
+  stroke: var(--floor);
+  stroke-width: 2.5px;
+  pointer-events: none;
+}
+.is-dim {
+  opacity: 0.12;
+}
+.bf-figure.is-ghost {
+  opacity: 0.3;
+}
+.bf-hand-target {
+  fill: none;
+  stroke: var(--c);
+  stroke-width: 1.5px;
+  stroke-dasharray: 3 2;
+  vector-effect: non-scaling-stroke;
+}
+.bf-slot {
+  fill: var(--slot);
+  stroke: var(--slot-edge);
+  stroke-width: 1px;
+  vector-effect: non-scaling-stroke;
+}
+.bf-grid {
+  stroke: var(--grid-major);
+  stroke-width: 1px;
+  vector-effect: non-scaling-stroke;
+}
+.bf-grid-axis {
+  stroke: var(--slot-edge);
+  stroke-dasharray: 4 4;
+}
+.bf-ground {
+  stroke: var(--slot-edge);
+  stroke-width: 1.5px;
+  vector-effect: non-scaling-stroke;
+}
+.bf-print .fp-sole {
+  vector-effect: non-scaling-stroke;
+}
+.bf-print.is-ghost {
+  opacity: 0.35;
+}
+.bf-trail {
+  fill: none;
+  stroke: var(--c);
+  stroke-width: 1.6px;
+  vector-effect: non-scaling-stroke;
+  stroke-linejoin: round;
+  stroke-linecap: round;
+}
+.bf-trail.side-L {
+  stroke: var(--c-dark);
+}
+.bf-trail.is-future {
+  opacity: 0.28;
+  stroke-dasharray: 3 4;
+}
+.bf-trail-centre {
+  stroke-width: 2.2px;
+}
+.bf-trail-link {
+  stroke: var(--conn);
+  stroke-width: 2.4px;
+}
+.bf-trail-shoulder {
+  stroke: var(--c);
+  stroke-width: 2px;
+  opacity: 0.55;
+  vector-effect: non-scaling-stroke;
+  stroke-linecap: round;
+}
+.bf-trail-shoulder.is-future {
+  opacity: 0.15;
+}
+.bf-follow {
+  fill: none;
+  stroke: var(--conn);
+  stroke-width: 3px;
+  vector-effect: non-scaling-stroke;
+  stroke-linejoin: round;
+}
+.bf-follow.is-future {
+  opacity: 0.3;
+  stroke-dasharray: 4 4;
+}
+.bf-follow-stop circle {
+  fill: var(--conn);
+}
+.bf-follow-stop text {
+  fill: var(--text);
+  font-family: 'JetBrains Mono Variable', ui-monospace, monospace;
+  paint-order: stroke;
+  stroke: var(--floor);
+  stroke-width: 2.5px;
+}
+.bf-follow-event {
+  fill: var(--floor);
+  stroke: var(--conn);
+  stroke-width: 1.5px;
+  vector-effect: non-scaling-stroke;
+}
+.bf-conn circle {
+  fill: none;
+  stroke: var(--conn);
+}
+.bf-conn.is-pending circle {
+  stroke-dasharray: 3 3;
+  opacity: 0.8;
+}
+.bf-conn-label {
+  fill: var(--conn);
+  font-family: 'JetBrains Mono Variable', ui-monospace, monospace;
+  font-weight: 700;
+  paint-order: stroke;
+  stroke: var(--floor);
+  stroke-width: 3px;
+}
+.bf-state-line {
+  stroke: var(--conn);
+  stroke-dasharray: 2 5;
+  opacity: 0.55;
+}
+.bf-state-chev {
+  fill: none;
+  stroke: var(--conn);
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.bf-rot polyline,
+.bf-travel line {
+  fill: none;
+  stroke: var(--c);
+  stroke-linecap: round;
+}
+.bf-rot path,
+.bf-travel path {
+  fill: var(--c);
+}
+.bf-rot.rot-cw polyline {
+  stroke-dasharray: 6 3;
+}
+.bf-tag {
+  fill: var(--c);
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  paint-order: stroke;
+  stroke: var(--floor);
+  stroke-width: 3px;
+  pointer-events: none;
+}
+.cam-controls {
+  position: absolute;
+  right: 0.5rem;
+  bottom: 0.5rem;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.3rem;
+  justify-content: flex-end;
+  max-width: 96%;
+}
+.cam-controls select {
+  max-width: 11rem;
+  font-size: 0.76rem;
+  padding: 0.15rem 0.3rem;
+}
+.cam-controls .icon-btn {
+  min-height: 28px;
+  min-width: 28px;
+  padding: 0.1rem 0.45rem;
+  font-size: 0.8rem;
+}
+.cam-controls {
+  opacity: 0.85;
+}
+.cam-controls:hover,
+.cam-controls:focus-within {
+  opacity: 1;
+}
+.cam-more {
+  position: relative;
+}
+.cam-more > summary {
+  list-style: none;
+  cursor: pointer;
+  min-width: 28px;
+  min-height: 28px;
+  display: grid;
+  place-items: center;
+  border: 1px solid var(--line-2);
+  border-radius: 8px;
+  background: var(--panel);
+}
+.cam-more-body {
+  position: absolute;
+  right: 0;
+  bottom: 110%;
+  display: flex;
+  gap: 0.25rem;
+  padding: 0.3rem;
+  background: var(--panel);
+  border: 1px solid var(--line-2);
+  border-radius: 8px;
+}
+.stage-fit {
+  position: absolute;
+  right: 0.5rem;
+  bottom: 0.5rem;
+}
+[data-motion='reduce'] .bf-rot polyline {
+  stroke-dasharray: none;
+}
+
+/* View selector + split */
+.view-bar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+  align-items: center;
+  margin-bottom: 0.5rem;
+}
+.view-bar .seg {
+  flex-wrap: wrap;
+  max-width: 100%;
+}
+.view-bar .seg-btn {
+  white-space: nowrap;
+}
+.view-bar .seg-btn[disabled] {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+.stage-split {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0.5rem;
+  height: 100%;
+}
+.split-pane {
+  position: relative;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  overflow: hidden;
+  min-height: 0;
+}
+.split-pane > .pane-head {
+  position: absolute;
+  top: 0.35rem;
+  right: 0.35rem;
+  z-index: 2;
+}
+.split-pane > .pane-head select {
+  font-size: 0.78rem;
+}
+.split-pane .floor-wrap,
+.split-pane .floor {
+  height: 100%;
+}
+@media (max-width: 760px) {
+  .stage-split {
+    grid-template-columns: 1fr;
+    grid-template-rows: 1fr 1fr;
+  }
+}
+.stage-floor.has-split {
+  border: none;
+  overflow: visible;
+}
+.body-incomplete {
+  margin: 0.4rem 0;
+  font-size: 0.85rem;
+  color: var(--muted);
+}
+.body-cue {
+  display: block;
+  font-size: 0.86rem;
+  color: var(--muted);
+  margin-left: 1.2rem;
+}
+.conn-badge {
+  position: absolute;
+  right: 0.7rem;
+  top: 0.6rem;
+  pointer-events: none;
+  font-size: 0.78rem;
+  padding: 0.15rem 0.5rem;
+  border-radius: 999px;
+  border: 1px solid var(--conn);
+  color: var(--conn);
+  background: color-mix(in srgb, var(--floor) 80%, transparent);
+}
+.status-chip {
+  display: inline-block;
+  font-size: 0.75rem;
+  padding: 0.1rem 0.45rem;
+  border-radius: 6px;
+  border: 1px solid var(--line-2);
+  margin-right: 0.35rem;
+}
+.status-chip.st-Documented {
+  border-color: var(--good);
+  color: var(--good);
+}
+.status-chip.st-Representative {
+  border-color: var(--warn);
+  color: var(--warn);
+}
+.status-chip.st-Unresolved {
+  border-color: var(--bad);
+  color: var(--bad);
+}
+
+/* ---------- Body contact sheet, hand explorer, Beyond modules ---------- */
+.body-cell-stage {
+  aspect-ratio: 1.4;
+  position: relative;
+}
+.body-cell-stage .figure-stage {
+  position: absolute;
+  inset: 0;
+  min-height: 0;
+  height: 100%;
+}
+.body-cell-hands {
+  display: block;
+  color: var(--muted);
+  margin-top: 0.2rem;
+}
+.body-sheet .head-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+  margin: 0.5rem 0 1rem;
+}
+.hand-side-stage {
+  aspect-ratio: 2.2;
+  position: relative;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  overflow: hidden;
+}
+.hand-side-stage .figure-stage {
+  position: absolute;
+  inset: 0;
+  min-height: 0;
+  height: 100%;
+}
+.follow-hand {
+  border: 0;
+  padding: 0;
+  margin: 0 0 0.75rem;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem;
+}
+.follow-hand legend {
+  width: 100%;
+  margin-bottom: 0.3rem;
+}
+.look-for .count-btn {
+  min-width: 2.4rem;
+}
+.beyond-module .pager {
+  margin-top: 2rem;
+}

@@ -89,3 +89,17 @@ Pattern files use a compact `StepSpec` DSL in the dancer's own frame. Each step 
 
 - Vite with route-level code splitting (lazy pages).
 - Static output in `dist/`; `vercel.json` adds the SPA rewrite.
+
+## Full-body layer (`src/body`, `src/components/body`)
+
+The body layer is added on top of the footwork engine. It does not replace or copy it.
+
+- **Coordinates.** The body uses the footwork world frame plus height: x along the slot, y to the left of a dancer facing +x, **z up**, in metres. The spec's "X lateral / Y up / Z along the slot" convention maps to this as X = y, Y = z, Z = x. Every solver works in this one frame; views only project it.
+- **Data.** `BodyTrack` (`src/body/types.ts`) holds sparse torso keys per role, hand links (which hands or hand-to-body contacts join, from/until, qualitative height keys, verification, sources), optional free-hand keys, per-role cues, authored events and extra key moments. Tracks live in `src/body/tracks/` and are keyed by pattern id. Patterns without a track keep footwork views only.
+- **Solving.** `bodyAt(pattern, track, beat)` (`src/body/solve.ts`) is pure. It reads `poseAt` for the feet, smooths the pelvis across each step, adds torso keys, solves knees and arms with two-bone IK (`vec3.ts`), and places each joined hand pair on one shared point clamped into both dancers' reach. Approach and release are blended; a released point is frozen. Proportions are fractions of body height (`skeleton.ts`), the same for both roles.
+- **Validation.** `validateBody` (`src/body/validate.ts`) samples every 0.05 beat for anatomical, contact and clipping errors. See `docs/full-body-choreography-validation.md`.
+- **Derived data.** `derive.ts` builds hand events, cached trajectories (`trailsOf`), cue lookup and plain-language hand descriptions for screen readers.
+- **Chains.** `src/body/chain.ts` shifts body keys by each link's beat offset (keys are body-relative, so the chain's rigid transforms already apply), merges holds that continue across a join, and checks hand-configuration compatibility between patterns.
+- **Camera and rendering.** `camera.ts` projects 3D points to SVG (orthographic for overhead/front/side, perspective for 3D), with named presets and an affine floor matrix so the existing footprint shapes are drawn on the floor plane. `FigureStage.tsx` draws floor, footprints, trails, ghosts, depth-sorted limbs (painter's algorithm), connection rings and labels, arrows and the 3D camera controls. It is hand-written SVG; there is no 3D library.
+- **One clock.** Every view (footprints, figures, split panes, side panel in the hand explorer) takes the same `beat` from the Player's `useTransport`. Switching view, role or camera never touches the transport.
+- **Pages.** Player gains a view bar (footprints, overhead, front, side, 3D, combined, hands, split). Pattern pages add a body count table, hand timeline and status block (`BodyBreakdown.tsx`). New routes: `/patterns/:id/hands`, `/patterns/:id/body-sheet`, `/beyond`, `/beyond/:slug`. Practice Studio and Builder use the same `FigureStage`.

@@ -5,9 +5,17 @@ Run on 2026-12-02 on macOS with system Chrome.
 | Suite | Command | Result |
 | --- | --- | --- |
 | Typecheck (strict TS) | `npx tsc -b` | clean |
-| Unit + data + integration (Vitest, jsdom) | `npm test` | **59 passed** (3 files) |
-| Browser e2e (Playwright, system Chrome) | `npm run test:e2e` | **78 passed, 6 skipped** (once-only tests skipped on 3 of 4 viewports) |
+| Unit + data + integration (Vitest, jsdom) | `npm test` | **91 passed** (5 files; 59 original + 32 full-body) |
+| Browser e2e (Playwright, system Chrome) | `npm run test:e2e` | **118 passed, 6 skipped** (once-only tests skipped on 3 of 4 viewports; run twice in a row, both green) |
 | Production build | `npm run build` | passes |
+
+## Full-body layer (added with Beyond the Footprints)
+
+- `tests/unit/body.test.ts`: every body track passes `validateBody` with zero errors. The validator samples every 0.05 beat for limb lengths, joint limits, planted-foot sliding, teleports, hand jumps, turn direction, torso/head clipping, hands through heads, double-booked hands and detached connections. It also checks that every cited source is registered, that no status claims instructor review, and that all seven core patterns are covered.
+- `tests/unit/body-chain.test.ts`: six Builder sequences merge into one body track with zero errors and one continuous lead-hand link (no release at the joins). Hand-hold compatibility holds for every pair of core patterns, and a missing track is reported, not guessed.
+- e2e: new pages render without errors or overflow on 4 viewports (`/beyond`, a module, the hand explorer, a body contact sheet). Switching between all figure views keeps the count. Split panes show two figure views. Patterns without a track disable figure views and say so. Hand-explorer event buttons and follow-hand work. Contact-sheet view switching works. Builder chains keep figure views. axe finds no serious violations on a Beyond module or the hand explorer.
+- Visual review: full-body contact sheets for all seven patterns in 3D, Side and Overhead (`BODY=1 node scripts/contact-sheets.mjs`), plus phone-width checks of the pattern page. Two issues found and fixed: the view bar overflowed on phones, and role tags overlapped when the dancers pass.
+- Known warning: Sugar Tuck `connection-reach` warnings during the held turn (documented in `full-body-choreography-validation.md`).
 
 ## What is covered
 
