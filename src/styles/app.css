@@ -1772,3 +1772,70 @@ details.menu summary::after {
 .trail-label circle {
   vector-effect: non-scaling-stroke;
 }
+
+/* Mini legend inside the floor (small screens) */
+.mini-legend {
+  display: none;
+  position: absolute;
+  left: 0.5rem;
+  right: 0.5rem;
+  bottom: 0.5rem;
+  flex-wrap: wrap;
+  gap: 0.25rem 0.7rem;
+  font-size: 0.72rem;
+  color: var(--muted);
+  background: color-mix(in srgb, var(--floor) 82%, transparent);
+  padding: 0.3rem 0.5rem;
+  border-radius: 8px;
+  pointer-events: none;
+}
+.ml-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+}
+.ml-item i {
+  display: inline-block;
+  width: 14px;
+  height: 8px;
+  border-radius: 4px;
+}
+.ml-leader {
+  background: var(--leader);
+  border-radius: 2px !important;
+}
+.ml-follower {
+  background: var(--follower);
+}
+.ml-solid {
+  background: var(--text);
+}
+.ml-outline {
+  border: 1.5px solid var(--text);
+}
+.ml-dashed {
+  border: 1.5px dashed var(--text);
+}
+@media (max-width: 960px) {
+  .mini-legend {
+    display: flex;
+  }
+  .player {
+    display: flex;
+    flex-direction: column;
+  }
+  .player-stage {
+    display: contents;
+  }
+  .player-stage .legend {
+    order: 20;
+  }
+  .player .hint {
+    order: 21;
+  }
+}
+@media (max-width: 640px) and (orientation: portrait) {
+  .stage-floor {
+    height: min(70vh, 560px);
+  }
+}

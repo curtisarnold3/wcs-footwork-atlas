@@ -20,11 +20,19 @@ export function facingText(angle: number): string {
 }
 
 export function rotationText(e: StepEvent): string {
-  const d = Math.abs(e.bodyAngleTo - e.bodyAngleFrom) >= Math.abs(e.footAngleTo - e.footAngleFrom) ? e.bodyAngleTo - e.bodyAngleFrom : e.footAngleTo - e.footAngleFrom;
-  if (e.rotation === 'none' || Math.abs(d) < 1) return '—';
-  const deg = Math.round(Math.abs(d));
+  const bodyD = e.bodyAngleTo - e.bodyAngleFrom;
+  const footD = e.footAngleTo - e.footAngleFrom;
+  if (e.rotation === 'none' || (Math.abs(bodyD) < 1 && Math.abs(footD) < 1)) return '—';
+  const dirText = (d: number) => (d < 0 ? 'clockwise (CW)' : 'counter-clockwise (CCW)');
+  if (Math.abs(bodyD) < 1) {
+    // Foot-only change: a turnout or a swivel of the toes, not a body turn.
+    const deg = Math.round(Math.abs(footD));
+    if (deg <= 30) return `Toes angle ~${deg}° (turnout) — body does not turn`;
+    return `Foot swivels ${deg}° ${dirText(footD)} — body does not turn`;
+  }
+  const deg = Math.round(Math.abs(bodyD));
   const frac = deg === 90 ? '¼ turn' : deg === 180 ? '½ turn' : deg === 270 ? '¾ turn' : deg === 360 ? 'full turn' : `${deg}°`;
-  return `${frac} ${e.rotation === 'cw' ? 'clockwise (CW)' : 'counter-clockwise (CCW)'}${Math.abs(e.bodyAngleTo - e.bodyAngleFrom) < 1 ? ' — foot only' : ''}`;
+  return `${frac} ${dirText(bodyD)}`;
 }
 
 export const DIR_TEXT: Record<TravelDir, string> = {

@@ -262,7 +262,7 @@ export function Floor({ pattern, beat, options, zoom = 1, pan = { x: 0, y: 0 }, 
           )}
 
         {/* connection */}
-        {conn && visible('leader') && visible('follower') && conn.hold !== 'none' && <Connection poses={poses} kind={conn.kind} hold={conn.hold} S={S} simple={!!simple} />}
+        {conn && visible('leader') && visible('follower') && conn.hold !== 'none' && <Connection poses={poses} kind={conn.kind} hold={conn.hold} S={S} simple={!!simple} u={u} />}
 
         {/* dancers */}
         {poses.filter((p) => visible(p.role)).map((p) => (
@@ -333,7 +333,8 @@ function holdHands(h: HandHold): ['L' | 'R' | 'both' | 'closed', 'L' | 'R' | 'bo
   }
 }
 
-function Connection({ poses, kind, hold, S, simple }: { poses: DancerPose[]; kind: string; hold: HandHold; S: (p: Vec) => Vec; simple: boolean }) {
+function Connection({ poses, kind, hold, S, simple, u }: { poses: DancerPose[]; kind: string; hold: HandHold; S: (p: Vec) => Vec; simple: boolean; u: number }) {
+  const k = Math.min(1, u * 1.1);
   const [lh, fh] = holdHands(hold);
   const a = S(handPoint(poses[0], lh));
   const b = S(handPoint(poses[1], fh));
@@ -341,7 +342,7 @@ function Connection({ poses, kind, hold, S, simple }: { poses: DancerPose[]; kin
   const d = sub(b, a);
   const L = Math.max(len(d), 1);
   const n = { x: -d.y / L, y: d.x / L };
-  const u = { x: d.x / L, y: d.y / L };
+  const uv = { x: d.x / L, y: d.y / L };
   return (
     <g className={`connection conn-${kind}`} aria-hidden>
       <line x1={a.x} y1={a.y} x2={b.x} y2={b.y} className="conn-line" />
@@ -349,18 +350,18 @@ function Connection({ poses, kind, hold, S, simple }: { poses: DancerPose[]; kin
       <circle cx={b.x} cy={b.y} r={2.8} className="conn-hand conn-hand-follower" />
       {kind === 'compression' && (
         <g className="conn-glyph">
-          <path d={`M${mid.x - u.x * 16 + n.x * 7},${mid.y - u.y * 16 + n.y * 7} L${mid.x - u.x * 6},${mid.y - u.y * 6} L${mid.x - u.x * 16 - n.x * 7},${mid.y - u.y * 16 - n.y * 7}`} />
-          <path d={`M${mid.x + u.x * 16 + n.x * 7},${mid.y + u.y * 16 + n.y * 7} L${mid.x + u.x * 6},${mid.y + u.y * 6} L${mid.x + u.x * 16 - n.x * 7},${mid.y + u.y * 16 - n.y * 7}`} />
+          <path d={`M${mid.x - uv.x * 16 * k + n.x * 7 * k},${mid.y - uv.y * 16 * k + n.y * 7 * k} L${mid.x - uv.x * 6 * k},${mid.y - uv.y * 6 * k} L${mid.x - uv.x * 16 * k - n.x * 7 * k},${mid.y - uv.y * 16 * k - n.y * 7 * k}`} />
+          <path d={`M${mid.x + uv.x * 16 * k + n.x * 7 * k},${mid.y + uv.y * 16 * k + n.y * 7 * k} L${mid.x + uv.x * 6 * k},${mid.y + uv.y * 6 * k} L${mid.x + uv.x * 16 * k - n.x * 7 * k},${mid.y + uv.y * 16 * k - n.y * 7 * k}`} />
         </g>
       )}
       {(kind === 'stretch' || kind === 'leverage') && (
         <g className="conn-glyph">
-          <path d={`M${mid.x - u.x * 6 + n.x * 7},${mid.y - u.y * 6 + n.y * 7} L${mid.x - u.x * 16},${mid.y - u.y * 16} L${mid.x - u.x * 6 - n.x * 7},${mid.y - u.y * 6 - n.y * 7}`} />
-          <path d={`M${mid.x + u.x * 6 + n.x * 7},${mid.y + u.y * 6 + n.y * 7} L${mid.x + u.x * 16},${mid.y + u.y * 16} L${mid.x + u.x * 6 - n.x * 7},${mid.y + u.y * 6 - n.y * 7}`} />
+          <path d={`M${mid.x - uv.x * 6 * k + n.x * 7 * k},${mid.y - uv.y * 6 * k + n.y * 7 * k} L${mid.x - uv.x * 16 * k},${mid.y - uv.y * 16 * k} L${mid.x - uv.x * 6 * k - n.x * 7 * k},${mid.y - uv.y * 6 * k - n.y * 7 * k}`} />
+          <path d={`M${mid.x + uv.x * 6 * k + n.x * 7 * k},${mid.y + uv.y * 6 * k + n.y * 7 * k} L${mid.x + uv.x * 16 * k},${mid.y + uv.y * 16 * k} L${mid.x + uv.x * 6 * k - n.x * 7 * k},${mid.y + uv.y * 6 * k - n.y * 7 * k}`} />
         </g>
       )}
       {!simple && ['compression', 'stretch', 'leverage', 'release'].includes(kind) && (
-        <text x={mid.x + n.x * 16} y={mid.y + n.y * 16} className="conn-text" textAnchor="middle" dominantBaseline="central">
+        <text x={mid.x + n.x * 16 * k} y={mid.y + n.y * 16 * k} className="conn-text" textAnchor="middle" dominantBaseline="central">
           {kind === 'neutral' ? `${hold} hold` : kind}
         </text>
       )}

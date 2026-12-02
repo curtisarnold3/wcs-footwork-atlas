@@ -31,6 +31,19 @@ const ROLE_MODES: { id: RoleMode; label: string }[] = [
   { id: 'follower', label: 'Follower' },
 ];
 
+/** Compact key that stays inside the floor on small screens (the full legend follows the controls). */
+function MiniLegend() {
+  return (
+    <div className="mini-legend" aria-hidden>
+      <span className="ml-item"><i className="ml-leader" />Leader</span>
+      <span className="ml-item"><i className="ml-follower" />Follower</span>
+      <span className="ml-item"><i className="ml-solid" />weighted</span>
+      <span className="ml-item"><i className="ml-outline" />free</span>
+      <span className="ml-item"><i className="ml-dashed" />next</span>
+    </div>
+  );
+}
+
 export function describeStep(e: StepEvent | undefined, role: Role): string {
   if (!e) return `${role === 'leader' ? 'Leader' : 'Follower'}: start position.`;
   return `${role === 'leader' ? 'Leader' : 'Follower'} ${e.count}: ${e.instruction}.`;
@@ -38,7 +51,14 @@ export function describeStep(e: StepEvent | undefined, role: Role): string {
 
 export function Player({ pattern, initial, seekRequest, onBeat, onRoleMode, id }: Props) {
   const { prefs, setPrefs, reducedMotion } = usePrefs();
-  const [opt, setOpt] = useState<FloorOptions>({ ...DEFAULT_FLOOR, footLabels: prefs.footLabels, ...initial, ...(reducedMotion && !initial?.mode ? { mode: 'step' } : {}) });
+  const [opt, setOpt] = useState<FloorOptions>(() => ({
+    ...DEFAULT_FLOOR,
+    footLabels: prefs.footLabels,
+    // Portrait phones: turn the floor (rotation only, never a mirror) so the slot runs up the screen.
+    ...(typeof window !== 'undefined' && window.innerWidth < 640 && window.innerHeight > window.innerWidth ? { orientation: 'leader' as Orientation } : {}),
+    ...initial,
+    ...(reducedMotion && !initial?.mode ? { mode: 'step' as VizMode } : {}),
+  }));
   const [zoom, setZoom] = useState(1);
   const [pan, setPan] = useState({ x: 0, y: 0 });
   const [fullscreen, setFullscreen] = useState(false);
@@ -266,6 +286,7 @@ export function Player({ pattern, initial, seekRequest, onBeat, onRoleMode, id }
       <div className="player-stage">
         <div className="stage-floor">
           <Floor pattern={pattern} beat={beat} options={opt} zoom={zoom} pan={pan} onViewChange={(z, p) => (setZoom(z), setPan(p))} />
+          <MiniLegend />
           <div className="count-hud" aria-hidden>
             <div className={`count-now ${t.state.countIn === 0 && cur.label === 'Start' ? 'is-word' : ''}`}>{t.state.countIn > 0 ? 9 - t.state.countIn : cur.label}</div>
             <div className="count-next">

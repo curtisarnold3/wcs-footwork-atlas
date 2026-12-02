@@ -2,6 +2,26 @@ import { v } from '../../engine/geometry';
 import { definePattern, followerAnchor, leaderAnchor } from '../helpers';
 import { src } from '../sources';
 
+import type { StepSpec } from '../../engine/builder';
+
+export const sugarPushLeader: StepSpec[] = [
+    { count: '1', beat: 1, foot: 'L', toFoot: [-0.1, 0.14], dir: 'back', place: 'small step back, behind the right foot', say: 'Small step back with the left foot', cue: 'Draws the follower forward' },
+    { count: '2', beat: 2, foot: 'R', move: [0, -0.04], dir: 'in-place', place: 'in place (returns to its spot)', say: 'Right foot steps in place; toes straighten to face the follower', cue: 'Receive the follower' },
+    { count: '3', beat: 3, foot: 'L', toFoot: [0, 0.18], dir: 'forward', place: 'closes beside the right foot', say: 'Left foot closes beside the right', cue: 'Compression' },
+    { count: '&', beat: 3.5, foot: 'R', move: [0, 0], dir: 'in-place', place: 'in place', say: 'Right foot steps in place', cue: 'Compression peaks' },
+    { count: '4', beat: 4, foot: 'L', move: [0.11, -0.03], dir: 'forward', place: 'small step forward', say: 'Left foot steps forward a little', cue: 'Redirect the follower back' },
+    ...leaderAnchor(5, 5.5, 6),
+  ];
+
+export const sugarPushFollower: StepSpec[] = [
+    { count: '1', beat: 1, foot: 'R', to: v(0.35, 0.08), dir: 'forward', place: 'walk forward on the slot', say: 'Walk forward on the right foot' },
+    { count: '2', beat: 2, foot: 'L', to: v(0.15, -0.08), dir: 'forward', place: 'walk forward on the slot', say: 'Walk forward on the left foot', cue: 'Arrive into compression' },
+    { count: '3', beat: 3, foot: 'R', to: v(0.13, 0.08), dir: 'forward', place: 'small step, beside the left foot', say: 'Small step forward with the right, beside the left', cue: 'Compression' },
+    { count: '&', beat: 3.5, foot: 'L', move: [0, 0], dir: 'in-place', place: 'in place', say: 'Left foot steps in place', cue: 'Compression peaks' },
+    { count: '4', beat: 4, foot: 'R', to: v(0.55, 0.06), dir: 'back', place: 'step back toward your end', say: 'Right foot steps back toward your end', cue: 'Redirected back' },
+    ...followerAnchor(5, 5.5, 6),
+  ];
+
 export const sugarPush = definePattern(
   {
     id: 'sugar-push',
@@ -69,20 +89,6 @@ export const sugarPush = definePattern(
       { beat: 5, until: 6, kind: 'stretch', hold: 'L-R', note: 'Anchor: both settle back; arms lengthen.' },
     ],
   },
-  [
-    { count: '1', beat: 1, foot: 'L', toFoot: [-0.1, 0.14], dir: 'back', place: 'small step back, behind the right foot', say: 'Small step back with the left foot', cue: 'Draws the follower forward' },
-    { count: '2', beat: 2, foot: 'R', move: [0, -0.04], dir: 'in-place', place: 'in place (returns to its spot)', say: 'Right foot steps in place; toes straighten to face the follower', cue: 'Receive the follower' },
-    { count: '3', beat: 3, foot: 'L', toFoot: [0, 0.18], dir: 'forward', place: 'closes beside the right foot', say: 'Left foot closes beside the right', cue: 'Compression' },
-    { count: '&', beat: 3.5, foot: 'R', move: [0, 0], dir: 'in-place', place: 'in place', say: 'Right foot steps in place', cue: 'Compression peaks' },
-    { count: '4', beat: 4, foot: 'L', move: [0.11, -0.03], dir: 'forward', place: 'small step forward', say: 'Left foot steps forward a little', cue: 'Redirect the follower back' },
-    ...leaderAnchor(5, 5.5, 6),
-  ],
-  [
-    { count: '1', beat: 1, foot: 'R', to: v(0.35, 0.08), dir: 'forward', place: 'walk forward on the slot', say: 'Walk forward on the right foot' },
-    { count: '2', beat: 2, foot: 'L', to: v(0.15, -0.08), dir: 'forward', place: 'walk forward on the slot', say: 'Walk forward on the left foot', cue: 'Arrive into compression' },
-    { count: '3', beat: 3, foot: 'R', to: v(0.13, 0.08), dir: 'forward', place: 'small step, beside the left foot', say: 'Small step forward with the right, beside the left', cue: 'Compression' },
-    { count: '&', beat: 3.5, foot: 'L', move: [0, 0], dir: 'in-place', place: 'in place', say: 'Left foot steps in place', cue: 'Compression peaks' },
-    { count: '4', beat: 4, foot: 'R', to: v(0.55, 0.06), dir: 'back', place: 'step back toward your end', say: 'Right foot steps back toward your end', cue: 'Redirected back' },
-    ...followerAnchor(5, 5.5, 6),
-  ],
+  sugarPushLeader,
+  sugarPushFollower,
 );
