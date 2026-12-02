@@ -141,15 +141,51 @@ export function randomSequence(pool: PatternDefinition[], length: number, seed: 
   if (!starters.length) return [];
   const seq: PatternDefinition[] = [starters[Math.floor(rnd() * starters.length)]];
   while (seq.length < length) {
-    const chain = buildChain(seq);
-    const lastPlaced = chain.links[chain.links.length - 1].pattern;
     const options = pool.filter((cand) => {
       const test = buildChain([...seq, cand]);
       return test.links[test.links.length - 1].compat?.ok && cand.id !== seq[seq.length - 1].id;
     });
     if (!options.length) break;
-    void lastPlaced;
     seq.push(options[Math.floor(rnd() * options.length)]);
   }
   return seq;
+}
+
+/**
+ * Flatten a chain into one PatternDefinition on a continuous beat so the
+ * standard Player/Floor can play it. Rhythm labels keep their per-pattern
+ * counts; incompatible joins stay visible as jumps (they are not smoothed).
+ */
+export function mergeChain(chain: Chain, id = 'chain'): PatternDefinition | null {
+  if (!chain.links.length) return null;
+  const first = chain.links[0].pattern;
+  const last = chain.links[chain.links.length - 1].pattern;
+  const names = chain.links.map((l) => l.source.name);
+  return {
+    ...first,
+    id: `${id}:${chain.links.map((l) => l.source.id).join('+')}`,
+    number: '—',
+    name: names.join(' → '),
+    alternateNames: [],
+    family: 'combination',
+    tags: ['combination'],
+    totalBeats: chain.totalBeats,
+    rhythm: [...chain.links.flatMap((l) => l.pattern.rhythm)],
+    rhythmLabel: chain.links.map((l) => l.source.rhythmLabel).join(' | '),
+    start: first.start,
+    end: last.end,
+    leader: chain.links.flatMap((l) => l.pattern.leader),
+    follower: chain.links.flatMap((l) => l.pattern.follower),
+    connection: chain.links.flatMap((l) => l.pattern.connection),
+    summary: names.join(', then '),
+    description: [],
+    status: chain.links.some((l) => l.source.status === 'Draft') ? 'Draft' : first.status,
+    soloRoles: undefined,
+  };
+}
+
+/** Which link is active at a chain beat. */
+export function linkAt(chain: Chain, beat: number): number {
+  for (let i = chain.links.length - 1; i >= 0; i--) if (beat >= chain.links[i].offset - 1e-6) return i;
+  return 0;
 }
